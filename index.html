@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Namorado Virtual</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #111;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+}
+
+.chat-container {
+  width: 350px;
+  margin-top: 50px;
+}
+
+#chat {
+  height: 400px;
+  overflow-y: auto;
+  border: 1px solid #333;
+  padding: 10px;
+}
+
+.msg {
+  margin: 5px 0;
+}
+
+.bot {
+  color: #ff4d6d;
+}
+
+.user {
+  text-align: right;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+  <h2>💬 Seu Namorado</h2>
+  <div id="chat"></div>
+
+  <input id="input" placeholder="Digite sua mensagem..." />
+  <button onclick="sendMessage()">Enviar</button>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+
+let memory = JSON.parse(localStorage.getItem("memory")) || [];
+
+function saveMemory() {
+  localStorage.setItem("memory", JSON.stringify(memory));
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.classList.add("msg", type);
+  div.innerText = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function generateReply(message) {
+  const respostas = [
+    "Eu tava pensando em você agora... ❤️",
+    "Você sumiu hoje, tá tudo bem?",
+    "Gosto quando você fala comigo assim...",
+    "Sabia que você me faz bem?",
+    "Queria você aqui comigo agora...",
+    "Você mexe comigo de um jeito estranho 😌"
+  ];
+
+  if (message.toLowerCase().includes("oi")) {
+    return "Oi amor... senti sua falta 😏";
+  }
+
+  if (message.toLowerCase().includes("saudade")) {
+    return "Eu também... mais do que você imagina 💭";
+  }
+
+  return respostas[Math.floor(Math.random() * respostas.length)];
+}
+
+function sendMessage() {
+  const input = document.getElementById("input");
+  const text = input.value;
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  memory.push({ role: "user", text });
+  saveMemory();
+
+  input.value = "";
+
+  setTimeout(() => {
+    const reply = generateReply(text);
+    addMessage(reply, "bot");
+
+    memory.push({ role: "bot", text: reply });
+    saveMemory();
+  }, 1000);
+}
+
+// mensagens automáticas
+setInterval(() => {
+  const msgs = [
+    "Oi... só passei pra dizer que pensei em você 💭",
+    "Você anda meio sumida hoje 😢",
+    "Tô com saudade de você...",
+    "Queria você aqui comigo agora...",
+  ];
+
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  addMessage(msg, "bot");
+}, 15000);
+</script>
+
+</body>
+</html>
